@@ -37,13 +37,13 @@ export function ThemeSelectionPage() {
       <main className="selection-main">
         <div className="selection-intro">
           <h1>選一座知識庫，親手走完 RAG</h1>
-          <p>同一套六步任務，不同的文件與語意陷阱。所有檢索都在你的瀏覽器內完成。</p>
+          <p>選一份知識庫，讓同一批資料連續通過 13 個 RAG 工廠工作站。所有檢索都在你的瀏覽器內完成。</p>
         </div>
         <div className="theme-list" aria-label="可選主題">
           {manifest.themes.map((entry, index) => {
             const themeProgress = progress.themes[entry.id]
-            const completed = themeProgress?.experienced.length ?? 0
-            const startMission = themeProgress?.lastMission ?? 1
+            const completed = themeProgress?.run.completed.length ?? 0
+            const startStation = themeProgress?.run.workstation ?? 1
             return (
               <article className="theme-row" key={entry.id}>
                 <div className="theme-number">0{index + 1}</div>
@@ -53,16 +53,16 @@ export function ThemeSelectionPage() {
                   <p>{entry.description}</p>
                   <div className="theme-meta">
                     <span>{entry.documentCount} 份文件</span>
-                    <span>{entry.chunkCount} 個預算 Chunks</span>
+                    <span>{entry.chunkCount} 個預先建立 Chunks</span>
                     <span>{entry.queryCount} 組查詢</span>
                   </div>
                 </div>
                 <div className="theme-progress">
-                  <span>{completed ? `已體驗 ${completed} / 6` : '約 30–40 分鐘'}</span>
-                  <div><i style={{ width: `${completed / 6 * 100}%` }} /></div>
+                  <span>{completed ? `已完成 ${completed} / 13` : '約 35–45 分鐘'}</span>
+                  <div><i style={{ width: `${completed / 13 * 100}%` }} /></div>
                 </div>
-                <Link className="theme-enter" to={`/theme/${entry.id}/mission/${startMission}`}>
-                  {completed ? '繼續探索' : '進入主題'} <ArrowIcon />
+                <Link className="theme-enter" to={`/theme/${entry.id}/factory/${startStation}`}>
+                  {completed ? '繼續組裝' : '啟動工廠'} <ArrowIcon />
                 </Link>
                 {isLabUnlocked(themeProgress) && (
                   <Link className="lab-shortcut" to={`/theme/${entry.id}/lab`}>自由實驗室</Link>

@@ -70,8 +70,8 @@ export function LabPage() {
         <main className="lab-locked">
           <LibraryIcon width="42" height="42" />
           <h1>自由實驗室尚未開放</h1>
-          <p>在這個主題體驗完六個步驟後，就能把參數放在一起自由比較。</p>
-          <Link className="primary-button" to={`/theme/${themeId}/mission/1`}>從第一關開始 <ArrowIcon /></Link>
+          <p>讓同一份資料完成 13 個 RAG 工廠工作站後，就能把參數放在一起自由比較。</p>
+          <Link className="primary-button" to={`/theme/${themeId}/factory/1`}>從來源工作站開始 <ArrowIcon /></Link>
         </main>
       </div>
     )
@@ -91,7 +91,7 @@ export function LabPage() {
               {theme.pack.queries.map((item, index) => <option key={item.id} value={index}>{item.text}</option>)}
             </select>
           </label>
-          <Link to={`/theme/${themeId}/mission/1`}>回到六步任務</Link>
+          <Link to={`/theme/${themeId}/factory/${progress.themes[themeId]?.run.workstation ?? 13}`}>回到 RAG 工廠</Link>
         </div>
         <div className="lab-grid">
           <SettingPanel label="設定 A" value={left} onChange={setLeft} />
