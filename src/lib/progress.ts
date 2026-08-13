@@ -1,55 +1,72 @@
 import type {
   EmbeddingDimension,
-  MissionId,
-  MissionParameters,
+  PipelineRunV2,
   ProgressV1,
+  ProgressV2,
   ThemeManifest,
-  ThemeProgress,
+  ThemeProgressV2,
 } from '../types'
+import { createPipelineRun } from './pipeline'
 
-export const PROGRESS_KEY = 'future-knowledge-library:progress:v1'
+export const PROGRESS_KEY = 'future-knowledge-library:progress:v2'
+export const LEGACY_PROGRESS_KEY = 'future-knowledge-library:progress:v1'
 
-export const defaultParameters: MissionParameters = {
-  presetId: 's256-o20',
-  dimension: 768,
-  topK: 3,
-  contextChunkIds: [],
-  generationMode: 'grounded',
-}
-
-export function createEmptyProgress(): ProgressV1 {
+export function createEmptyProgress(): ProgressV2 {
   return {
-    version: 1,
+    version: 2,
     themes: {},
     updatedAt: new Date(0).toISOString(),
   }
 }
 
-export function createThemeProgress(): ThemeProgress {
+export function createThemeProgress(overrides: Partial<PipelineRunV2> = {}): ThemeProgressV2 {
+  return { run: createPipelineRun(overrides) }
+}
+
+function migrateV1(legacy: ProgressV1): ProgressV2 {
+  const themes = Object.fromEntries(
+    Object.entries(legacy.themes).map(([themeId, theme]) => [
+      themeId,
+      createThemeProgress({
+        presetId: theme.parameters.presetId,
+        dimension: theme.parameters.dimension,
+        topK: theme.parameters.topK,
+      }),
+    ]),
+  )
   return {
-    experienced: [],
-    lastMission: 1,
-    parameters: { ...defaultParameters },
-    observations: {},
+    version: 2,
+    currentThemeId: legacy.currentThemeId,
+    themes,
+    updatedAt: new Date().toISOString(),
   }
 }
 
-export function loadProgress(storage: Pick<Storage, 'getItem'> = localStorage): ProgressV1 {
+export function loadProgress(
+  storage: Pick<Storage, 'getItem' | 'setItem'> = localStorage,
+): ProgressV2 {
   try {
     const raw = storage.getItem(PROGRESS_KEY)
-    if (!raw) return createEmptyProgress()
-    const value = JSON.parse(raw) as Partial<ProgressV1>
-    if (value.version !== 1 || !value.themes) return createEmptyProgress()
-    return value as ProgressV1
+    if (raw) {
+      const value = JSON.parse(raw) as Partial<ProgressV2>
+      if (value.version === 2 && value.themes) return value as ProgressV2
+    }
+    const legacyRaw = storage.getItem(LEGACY_PROGRESS_KEY)
+    if (!legacyRaw) return createEmptyProgress()
+    const legacy = JSON.parse(legacyRaw) as ProgressV1
+    if (legacy.version !== 1 || !legacy.themes) return createEmptyProgress()
+    const migrated = migrateV1(legacy)
+    storage.setItem(PROGRESS_KEY, JSON.stringify(migrated))
+    return migrated
   } catch {
     return createEmptyProgress()
   }
 }
 
 export function saveProgress(
-  progress: ProgressV1,
+  progress: ProgressV2,
   storage: Pick<Storage, 'setItem'> = localStorage,
-): ProgressV1 {
+): ProgressV2 {
   const next = { ...progress, updatedAt: new Date().toISOString() }
   storage.setItem(PROGRESS_KEY, JSON.stringify(next))
   return next
@@ -57,10 +74,13 @@ export function saveProgress(
 
 export function clearProgress(storage: Pick<Storage, 'removeItem'> = localStorage) {
   storage.removeItem(PROGRESS_KEY)
+  storage.removeItem(LEGACY_PROGRESS_KEY)
 }
 
-export function ensureTheme(progress: ProgressV1, themeId: string): ProgressV1 {
-  if (progress.themes[themeId]) return progress
+export function ensureTheme(progress: ProgressV2, themeId: string): ProgressV2 {
+  if (progress.themes[themeId]) {
+    return progress.currentThemeId === themeId ? progress : { ...progress, currentThemeId: themeId }
+  }
   return {
     ...progress,
     currentThemeId: themeId,
@@ -68,50 +88,27 @@ export function ensureTheme(progress: ProgressV1, themeId: string): ProgressV1 {
   }
 }
 
-export function markMissionExperienced(
-  progress: ProgressV1,
+export function updateThemeRun(
+  progress: ProgressV2,
   themeId: string,
-  missionId: MissionId,
-  observation: string,
-  parameters?: Partial<{
-    presetId: string
-    dimension: EmbeddingDimension
-    topK: number
-    contextChunkIds: string[]
-    generationMode: MissionParameters['generationMode']
-  }>,
-): ProgressV1 {
+  updater: (run: PipelineRunV2) => PipelineRunV2,
+): ProgressV2 {
   const base = ensureTheme(progress, themeId)
-  const theme = base.themes[themeId]
-  const experienced = theme.experienced.includes(missionId)
-    ? theme.experienced
-    : [...theme.experienced, missionId].sort((a, b) => a - b)
+  const run = updater(base.themes[themeId].run)
   return {
     ...base,
     currentThemeId: themeId,
-    themes: {
-      ...base.themes,
-      [themeId]: {
-        ...theme,
-        experienced,
-        lastMission: missionId,
-        parameters: { ...theme.parameters, ...parameters },
-        observations: { ...theme.observations, [missionId]: observation },
-      },
-    },
+    themes: { ...base.themes, [themeId]: { run } },
   }
 }
 
-export function isLabUnlocked(themeProgress?: ThemeProgress): boolean {
-  return Boolean(themeProgress && themeProgress.experienced.length === 6)
+export function isLabUnlocked(themeProgress?: ThemeProgressV2): boolean {
+  return Boolean(themeProgress && themeProgress.run.completed.length === 13)
 }
 
-export function exportProgressMarkdown(
-  progress: ProgressV1,
-  manifest: ThemeManifest,
-): string {
+export function exportProgressMarkdown(progress: ProgressV2, manifest: ThemeManifest): string {
   const lines = [
-    '# 未來知識圖書館｜學習摘要',
+    '# RAG 工廠｜學習摘要',
     '',
     `匯出時間：${new Date().toLocaleString('zh-TW')}`,
     '',
@@ -121,19 +118,22 @@ export function exportProgressMarkdown(
   for (const entry of manifest.themes) {
     const theme = progress.themes[entry.id]
     if (!theme) continue
+    const run = theme.run
     lines.push(`## ${entry.title}`, '')
-    lines.push(`- 已體驗關卡：${theme.experienced.length} / 6`)
-    lines.push(`- Chunk 設定：${theme.parameters.presetId}`)
-    lines.push(`- Embedding 維度：${theme.parameters.dimension}`)
-    lines.push(`- Top-K：${theme.parameters.topK}`, '')
-    for (const id of theme.experienced) {
-      const observation = theme.observations[id]
-      if (observation) lines.push(`- 任務 ${id}：${observation}`)
+    lines.push(`- 已完成工作站：${run.completed.length} / 13`)
+    lines.push(`- Chunk 設定：${run.presetId}`)
+    lines.push(`- Embedding 維度：${run.dimension}D`)
+    lines.push(`- 問題：${run.queryId ?? '尚未選擇'}`)
+    lines.push(`- Top-K：${run.topK}`)
+    lines.push(`- Context：${run.contextChunkIds.length} 段`, '')
+    for (const id of run.completed) {
+      const observation = run.observations[id]
+      if (observation) lines.push(`- 工作站 ${id}：${observation}`)
     }
     lines.push('')
   }
   if (lines.length === 6) lines.push('尚未體驗任何主題。', '')
-  lines.push('---', '由「未來知識圖書館」在本機產生。')
+  lines.push('---', '由「RAG 工廠」在本機產生。')
   return lines.join('\n')
 }
 
@@ -145,4 +145,12 @@ export function downloadMarkdown(content: string, filename = 'rag-learning-summa
   anchor.download = filename
   anchor.click()
   URL.revokeObjectURL(url)
+}
+
+export function legacyParameters(
+  presetId = 's256-o20',
+  dimension: EmbeddingDimension = 768,
+  topK = 3,
+) {
+  return { presetId, dimension, topK }
 }

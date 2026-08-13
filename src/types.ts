@@ -1,8 +1,9 @@
 export const DIMENSIONS = [128, 256, 768] as const
-export const MISSION_IDS = [1, 2, 3, 4, 5, 6] as const
+export const WORKSTATION_IDS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13] as const
 
 export type EmbeddingDimension = (typeof DIMENSIONS)[number]
-export type MissionId = (typeof MISSION_IDS)[number]
+export type WorkstationId = (typeof WORKSTATION_IDS)[number]
+type LegacyMissionId = 1 | 2 | 3 | 4 | 5 | 6
 
 export interface ThemeManifestEntry {
   id: string
@@ -19,7 +20,7 @@ export interface ThemeManifestEntry {
 }
 
 export interface ThemeManifest {
-  schemaVersion: 1
+  schemaVersion: 2
   generatedAt: string
   model: string
   dimensions: 768
@@ -56,6 +57,11 @@ export interface ThemeChunk {
   order: number
   text: string
   tokenCount: number
+  tokenStart: number
+  tokenEnd: number
+  overlapTokenCount: number
+  overlapText: string
+  tokenPreview: TokenPreview[]
   vectorOffset: number
   projection: { x: number; y: number }
 }
@@ -64,24 +70,25 @@ export interface GenerationScenario {
   noContext: string
   noisyContext: string
   grounded: string
-  citationChunkIds: string[]
+  insufficient: string
+  outcomeRules: {
+    groundedMinRelevantDocuments: number
+    noisyWhenNoRelevantDocument: true
+  }
+}
+
+export interface TokenPreview {
+  id: number
+  piece: string
 }
 
 export interface ThemeQuery {
   id: string
   text: string
   vectorOffset: number
+  tokenPreview: TokenPreview[]
   relevantDocumentIds: string[]
   generation: GenerationScenario
-}
-
-export interface DebugScenario {
-  id: string
-  title: string
-  symptom: string
-  fault: 'chunking' | 'embedding' | 'retrieval' | 'augmentation'
-  explanation: string
-  repair: string
 }
 
 export interface EmbeddingIndex {
@@ -95,7 +102,7 @@ export interface EmbeddingIndex {
 }
 
 export interface ThemePack {
-  schemaVersion: 1
+  schemaVersion: 2
   id: string
   title: string
   shortTitle: string
@@ -105,8 +112,13 @@ export interface ThemePack {
   presets: ChunkPreset[]
   chunks: ThemeChunk[]
   queries: ThemeQuery[]
-  debugScenarios: DebugScenario[]
   embeddingIndex: EmbeddingIndex
+  tokenizer: {
+    name: string
+    model: string
+    previewLimit: number
+    note: string
+  }
 }
 
 export interface LoadedTheme {
@@ -123,10 +135,10 @@ export interface MissionParameters {
 }
 
 export interface ThemeProgress {
-  experienced: MissionId[]
-  lastMission: MissionId
+  experienced: LegacyMissionId[]
+  lastMission: LegacyMissionId
   parameters: MissionParameters
-  observations: Partial<Record<MissionId, string>>
+  observations: Partial<Record<LegacyMissionId, string>>
 }
 
 export interface ProgressV1 {
@@ -140,4 +152,40 @@ export interface SearchResult {
   chunk: ThemeChunk
   score: number
   rank: number
+}
+
+export interface RankedChunkSnapshot {
+  chunkId: string
+  score: number
+  rank: number
+}
+
+export type GenerationOutcome = 'grounded' | 'insufficient' | 'noisy'
+
+export interface PipelineRunV2 {
+  version: 2
+  workstation: WorkstationId
+  unlockedThrough: WorkstationId
+  completed: WorkstationId[]
+  presetId: string
+  dimension: EmbeddingDimension
+  queryId?: string
+  ranking: RankedChunkSnapshot[]
+  topK: number
+  topKChunkIds: string[]
+  contextChunkIds: string[]
+  generationOutcome?: GenerationOutcome
+  observations: Partial<Record<WorkstationId, string>>
+  updatedAt: string
+}
+
+export interface ThemeProgressV2 {
+  run: PipelineRunV2
+}
+
+export interface ProgressV2 {
+  version: 2
+  currentThemeId?: string
+  themes: Record<string, ThemeProgressV2>
+  updatedAt: string
 }

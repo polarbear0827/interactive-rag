@@ -14,8 +14,7 @@ describe('RAG 13 幕教學流程', () => {
     expect(journeyScenes.filter((scene) => scene.rag).map((scene) => scene.id)).toEqual([11, 12, 13])
   })
 
-  it('六個主關卡合計涵蓋每一幕', () => {
-    expect(new Set(journeyScenes.map((scene) => scene.missionId))).toEqual(new Set([1, 2, 3, 4, 5, 6]))
+  it('每個連續工作站都有清楚任務、說明與單一焦點', () => {
     expect(journeyScenes.every((scene) => scene.title && scene.subtitle && scene.focus)).toBe(true)
   })
 })

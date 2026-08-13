@@ -1,25 +1,26 @@
 import { useCallback, useState } from 'react'
-import type { MissionId, ProgressV1 } from '../types'
+import type { PipelineRunV2, ProgressV2 } from '../types'
 import {
   clearProgress as clearStoredProgress,
   loadProgress,
-  markMissionExperienced,
   saveProgress,
+  updateThemeRun,
 } from '../lib/progress'
 
 export function useProgress() {
-  const [progress, setProgress] = useState<ProgressV1>(() => loadProgress())
+  const [progress, setProgress] = useState<ProgressV2>(() => loadProgress())
 
-  const completeMission = useCallback(
-    (
-      themeId: string,
-      missionId: MissionId,
-      observation: string,
-      parameters?: Parameters<typeof markMissionExperienced>[4],
-    ) => {
-      setProgress((current) =>
-        saveProgress(markMissionExperienced(current, themeId, missionId, observation, parameters)),
-      )
+  const updateRun = useCallback(
+    (themeId: string, updater: (run: PipelineRunV2) => PipelineRunV2) => {
+      let savedRun: PipelineRunV2 | undefined
+      setProgress((current) => {
+        const next = updateThemeRun(current, themeId, (run) => {
+          savedRun = updater(run)
+          return savedRun
+        })
+        return saveProgress(next)
+      })
+      return savedRun
     },
     [],
   )
@@ -29,5 +30,5 @@ export function useProgress() {
     setProgress(loadProgress())
   }, [])
 
-  return { progress, completeMission, clearProgress }
+  return { progress, updateRun, clearProgress }
 }

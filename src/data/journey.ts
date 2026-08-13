@@ -1,10 +1,7 @@
-import type { MissionId } from '../types'
-
 export type JourneyPhase = 'indexing' | 'query'
 
 export interface JourneyScene {
   id: number
-  missionId: MissionId
   phase: JourneyPhase
   shortLabel: string
   title: string
@@ -16,7 +13,6 @@ export interface JourneyScene {
 export const journeyScenes: JourneyScene[] = [
   {
     id: 1,
-    missionId: 1,
     phase: 'indexing',
     shortLabel: '文件',
     title: '知識來源：企業自有文件',
@@ -25,7 +21,6 @@ export const journeyScenes: JourneyScene[] = [
   },
   {
     id: 2,
-    missionId: 1,
     phase: 'indexing',
     shortLabel: 'Chunking',
     title: '把整份文件拆成較小的資料片段',
@@ -34,7 +29,6 @@ export const journeyScenes: JourneyScene[] = [
   },
   {
     id: 3,
-    missionId: 1,
     phase: 'indexing',
     shortLabel: 'Chunk Size',
     title: '太小、剛好、太大，會差在哪裡？',
@@ -43,7 +37,6 @@ export const journeyScenes: JourneyScene[] = [
   },
   {
     id: 4,
-    missionId: 1,
     phase: 'indexing',
     shortLabel: '策略與 Overlap',
     title: '怎麼切，以及為什麼要重疊？',
@@ -52,16 +45,14 @@ export const journeyScenes: JourneyScene[] = [
   },
   {
     id: 5,
-    missionId: 2,
     phase: 'indexing',
     shortLabel: 'Tokenization',
     title: '文字轉成模型看得懂的 Token ID',
-    subtitle: 'Token 是模型輸入、Chunk 大小、Context Window 與成本的共同計量單位。',
+    subtitle: '觀察文字如何被 Tokenizer 切成離散 Token，再對應到詞彙表中的 Token ID。',
     focus: 'Token ID 是文字的編號，不是語意座標；Embedding 才負責表達意思。',
   },
   {
     id: 6,
-    missionId: 2,
     phase: 'indexing',
     shortLabel: 'Embedding',
     title: '把文字轉成具有語意的向量',
@@ -70,7 +61,6 @@ export const journeyScenes: JourneyScene[] = [
   },
   {
     id: 7,
-    missionId: 3,
     phase: 'indexing',
     shortLabel: '向量資料庫',
     title: '保存 Chunk、向量與來源 Metadata',
@@ -79,7 +69,6 @@ export const journeyScenes: JourneyScene[] = [
   },
   {
     id: 8,
-    missionId: 3,
     phase: 'query',
     shortLabel: '提問',
     title: '使用者提出企業內部問題',
@@ -88,7 +77,6 @@ export const journeyScenes: JourneyScene[] = [
   },
   {
     id: 9,
-    missionId: 3,
     phase: 'query',
     shortLabel: '問題向量化',
     title: '問題也要用同一顆 Embedding 模型',
@@ -97,16 +85,14 @@ export const journeyScenes: JourneyScene[] = [
   },
   {
     id: 10,
-    missionId: 3,
     phase: 'query',
     shortLabel: '相似度',
     title: '計算相似度，找出語意最近的 Chunk',
-    subtitle: 'Cosine Similarity 比較向量方向；分數越高，語意通常越接近。',
-    focus: '畫面的 2D 投影只幫助觀察；真正排序仍使用 128／256／768 維向量。',
+    subtitle: 'Cosine Similarity 比較向量方向；分數越高，在距離軸上就一定越接近 Query。',
+    focus: '檢索排名使用 128／256／768 維真實分數；這一站不再混用 UMAP 投影距離。',
   },
   {
     id: 11,
-    missionId: 4,
     phase: 'query',
     shortLabel: 'Top-K 檢索',
     title: 'Top-K 檢索：R = Retrieval',
@@ -116,7 +102,6 @@ export const journeyScenes: JourneyScene[] = [
   },
   {
     id: 12,
-    missionId: 5,
     phase: 'query',
     shortLabel: '組合 Context',
     title: '組合回答資料：A = Augmentation',
@@ -126,7 +111,6 @@ export const journeyScenes: JourneyScene[] = [
   },
   {
     id: 13,
-    missionId: 6,
     phase: 'query',
     shortLabel: '生成回答',
     title: '生成可核對的回答：G = Generation',
@@ -135,7 +119,3 @@ export const journeyScenes: JourneyScene[] = [
     rag: 'G',
   },
 ]
-
-export function getJourneyScenes(missionId: MissionId) {
-  return journeyScenes.filter((scene) => scene.missionId === missionId)
-}
