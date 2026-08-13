@@ -45,7 +45,7 @@ export interface ChunkPreset {
   id: string
   label: string
   size: 128 | 256 | 512
-  overlap: 0 | 20
+  overlap: 0 | 10 | 20 | 30 | 40
   chunkIds: string[]
 }
 

@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "themeId": "employee-handbook",
-  "model": "EmbeddingGemma 300M (Ollama embeddinggemma)",
-  "vectorCount": 102,
+  "model": "EmbeddingGemma 300M (embeddinggemma)",
+  "vectorCount": 304,
   "dimensions": 768,
   "allVectorsNormalized": true,
   "queries": [
@@ -17,7 +17,7 @@
         {
           "chunkId": "eh-remote-s256-o20-01",
           "documentTitle": "遠端工作政策 2026",
-          "score": 0.690408
+          "score": 0.684354
         },
         {
           "chunkId": "eh-faq-s256-o20-01",
@@ -38,7 +38,7 @@
         {
           "chunkId": "eh-remote-s256-o20-01",
           "documentTitle": "遠端工作政策 2026",
-          "score": 0.525369
+          "score": 0.520855
         },
         {
           "chunkId": "eh-remote-old-s256-o20-01",
@@ -59,12 +59,12 @@
         {
           "chunkId": "eh-remote-s256-o20-01",
           "documentTitle": "遠端工作政策 2026",
-          "score": 0.475136
+          "score": 0.491635
         },
         {
-          "chunkId": "eh-leave-s256-o20-01",
-          "documentTitle": "休假與請假辦法",
-          "score": 0.466292
+          "chunkId": "eh-remote-s256-o20-02",
+          "documentTitle": "遠端工作政策 2026",
+          "score": 0.47013
         }
       ],
       "relevantHitAt3": true
@@ -78,14 +78,14 @@
           "score": 0.661871
         },
         {
+          "chunkId": "eh-remote-s256-o20-01",
+          "documentTitle": "遠端工作政策 2026",
+          "score": 0.521746
+        },
+        {
           "chunkId": "eh-faq-s256-o20-01",
           "documentTitle": "遠端工作常見問題",
           "score": 0.516285
-        },
-        {
-          "chunkId": "eh-expense-s256-o20-01",
-          "documentTitle": "費用報銷指南",
-          "score": 0.504933
         }
       ],
       "relevantHitAt3": true
@@ -99,14 +99,14 @@
           "score": 0.696954
         },
         {
-          "chunkId": "eh-equipment-s256-o20-01",
-          "documentTitle": "辦公設備與補助",
-          "score": 0.447806
+          "chunkId": "eh-remote-s256-o20-03",
+          "documentTitle": "遠端工作政策 2026",
+          "score": 0.506054
         },
         {
-          "chunkId": "eh-remote-s256-o20-01",
+          "chunkId": "eh-remote-s256-o20-02",
           "documentTitle": "遠端工作政策 2026",
-          "score": 0.43159
+          "score": 0.493881
         }
       ],
       "relevantHitAt3": true
@@ -120,14 +120,14 @@
           "score": 0.488346
         },
         {
-          "chunkId": "eh-faq-s256-o20-01",
-          "documentTitle": "遠端工作常見問題",
-          "score": 0.329007
+          "chunkId": "eh-remote-s256-o20-04",
+          "documentTitle": "遠端工作政策 2026",
+          "score": 0.33072
         },
         {
-          "chunkId": "eh-tax-s256-o20-01",
-          "documentTitle": "跨境工作稅務檢核",
-          "score": 0.326405
+          "chunkId": "eh-remote-s256-o20-05",
+          "documentTitle": "遠端工作政策 2026",
+          "score": 0.330521
         }
       ],
       "relevantHitAt3": true
@@ -146,9 +146,9 @@
           "score": 0.392318
         },
         {
-          "chunkId": "eh-faq-s256-o20-01",
-          "documentTitle": "遠端工作常見問題",
-          "score": 0.37263
+          "chunkId": "eh-remote-s256-o20-02",
+          "documentTitle": "遠端工作政策 2026",
+          "score": 0.379679
         }
       ],
       "relevantHitAt3": true
@@ -164,7 +164,7 @@
         {
           "chunkId": "eh-remote-s256-o20-01",
           "documentTitle": "遠端工作政策 2026",
-          "score": 0.5113
+          "score": 0.515522
         },
         {
           "chunkId": "eh-security-s256-o20-01",

@@ -39,13 +39,15 @@ HF_MODEL_NAME = "google/embeddinggemma-300m"
 OLLAMA_MODEL_NAME = "embeddinggemma"
 DIMENSIONS = 768
 THEME_ORDER = {"plant-habitat": 0, "employee-handbook": 1, "taiwan-travel": 2}
-PRESETS = (
-    ("s128-o0", "128 tokens · 0% overlap", 128, 0),
-    ("s128-o20", "128 tokens · 20% overlap", 128, 20),
-    ("s256-o0", "256 tokens · 0% overlap", 256, 0),
-    ("s256-o20", "256 tokens · 20% overlap", 256, 20),
-    ("s512-o0", "512 tokens · 0% overlap", 512, 0),
-    ("s512-o20", "512 tokens · 20% overlap", 512, 20),
+PRESETS = tuple(
+    (
+        f"s{size}-o{overlap}",
+        f"{size} tokens · {overlap}% overlap",
+        size,
+        overlap,
+    )
+    for size in (128, 256, 512)
+    for overlap in (0, 10, 20, 30, 40)
 )
 PRIMARY_PRESET = "s256-o20"
 
