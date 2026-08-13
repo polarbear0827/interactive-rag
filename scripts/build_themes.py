@@ -2,6 +2,8 @@
 # requires-python = ">=3.9"
 # dependencies = [
 #   "numpy>=1.26,<3",
+#   "protobuf>=5,<7",
+#   "sentencepiece>=0.2,<1",
 #   "sentence-transformers>=5.1,<6",
 #   "umap-learn>=0.5.7,<1",
 # ]
@@ -21,6 +23,7 @@ import json
 import math
 import re
 import sys
+from typing import Protocol
 import urllib.error
 import urllib.request
 from dataclasses import dataclass
@@ -59,6 +62,46 @@ class VectorItem:
     prompt: str
 
 
+class Tokenizer(Protocol):
+    name: str
+
+    def encode(self, text: str) -> list[int]: ...
+
+    def decode(self, token_ids: list[int]) -> str: ...
+
+    def piece(self, token_id: int) -> str: ...
+
+
+class SentencePieceTokenizer:
+    def __init__(self, processor: Any, name: str):
+        self.processor = processor
+        self.name = name
+
+    def encode(self, text: str) -> list[int]:
+        return list(self.processor.encode(text, out_type=int, add_bos=False, add_eos=False))
+
+    def decode(self, token_ids: list[int]) -> str:
+        return self.processor.decode(token_ids).strip()
+
+    def piece(self, token_id: int) -> str:
+        return self.processor.id_to_piece(token_id)
+
+
+class HuggingFaceTokenizer:
+    def __init__(self, tokenizer: Any, name: str):
+        self.tokenizer = tokenizer
+        self.name = name
+
+    def encode(self, text: str) -> list[int]:
+        return list(self.tokenizer.encode(text, add_special_tokens=False))
+
+    def decode(self, token_ids: list[int]) -> str:
+        return self.tokenizer.decode(token_ids, skip_special_tokens=True).strip()
+
+    def piece(self, token_id: int) -> str:
+        return str(self.tokenizer.convert_ids_to_tokens(token_id))
+
+
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser()
     parser.add_argument("--all", action="store_true", help="Build every corpus")
@@ -80,33 +123,99 @@ def batched(items: list[Any], size: int) -> Iterable[list[Any]]:
         yield items[start : start + size]
 
 
-def token_units(text: str) -> list[str]:
-    return re.findall(r"[\u3400-\u9fff]|[A-Za-z0-9]+|[^\s]", text)
+def ollama_tokenizer(url: str, model_name: str) -> Tokenizer:
+    try:
+        import sentencepiece as spm
+        from sentencepiece import sentencepiece_model_pb2 as pb
+    except ImportError as error:
+        raise RuntimeError("Ollama 資料建置需要 sentencepiece 與 protobuf。") from error
+    payload = json.dumps({"model": model_name, "verbose": True}).encode("utf-8")
+    request = urllib.request.Request(
+        f"{url.rstrip('/')}/api/show",
+        data=payload,
+        headers={"Content-Type": "application/json"},
+    )
+    with urllib.request.urlopen(request, timeout=60) as response:
+        info = json.load(response)["model_info"]
+    tokens = info["tokenizer.ggml.tokens"]
+    scores = info["tokenizer.ggml.scores"]
+    token_types = info["tokenizer.ggml.token_type"]
+    proto = pb.ModelProto()
+    proto.trainer_spec.model_type = pb.TrainerSpec.UNIGRAM
+    proto.trainer_spec.vocab_size = len(tokens)
+    proto.trainer_spec.byte_fallback = True
+    proto.trainer_spec.unk_id = info["tokenizer.ggml.unknown_token_id"]
+    proto.trainer_spec.bos_id = info["tokenizer.ggml.bos_token_id"]
+    proto.trainer_spec.eos_id = info["tokenizer.ggml.eos_token_id"]
+    proto.trainer_spec.pad_id = info["tokenizer.ggml.padding_token_id"]
+    proto.trainer_spec.unk_piece = tokens[proto.trainer_spec.unk_id]
+    proto.trainer_spec.bos_piece = tokens[proto.trainer_spec.bos_id]
+    proto.trainer_spec.eos_piece = tokens[proto.trainer_spec.eos_id]
+    proto.trainer_spec.pad_piece = tokens[proto.trainer_spec.pad_id]
+    proto.normalizer_spec.name = "identity"
+    proto.normalizer_spec.add_dummy_prefix = True
+    proto.normalizer_spec.remove_extra_whitespaces = False
+    proto.normalizer_spec.escape_whitespaces = True
+    type_map = {
+        1: pb.ModelProto.SentencePiece.NORMAL,
+        2: pb.ModelProto.SentencePiece.UNKNOWN,
+        3: pb.ModelProto.SentencePiece.CONTROL,
+        4: pb.ModelProto.SentencePiece.USER_DEFINED,
+        5: pb.ModelProto.SentencePiece.UNUSED,
+        6: pb.ModelProto.SentencePiece.BYTE,
+    }
+    for index, (token, score, token_type) in enumerate(zip(tokens, scores, token_types)):
+        piece = proto.pieces.add()
+        piece.piece = token
+        piece.score = score
+        piece.type = (
+            pb.ModelProto.SentencePiece.UNKNOWN
+            if index == proto.trainer_spec.unk_id
+            else type_map.get(token_type, pb.ModelProto.SentencePiece.NORMAL)
+        )
+    processor = spm.SentencePieceProcessor(model_proto=proto.SerializeToString())
+    return SentencePieceTokenizer(processor, f"{model_name} SentencePiece")
 
 
-def join_units(units: list[str]) -> str:
-    parts: list[str] = []
-    previous_ascii = False
-    for unit in units:
-        ascii_word = bool(re.fullmatch(r"[A-Za-z0-9]+", unit))
-        if parts and previous_ascii and ascii_word:
-            parts.append(" ")
-        parts.append(unit)
-        previous_ascii = ascii_word
-    return "".join(parts).strip()
+def create_tokenizer(backend: str, model_name: str, ollama_url: str) -> Tokenizer:
+    if backend == "ollama":
+        return ollama_tokenizer(ollama_url, model_name)
+    try:
+        from transformers import AutoTokenizer
+        return HuggingFaceTokenizer(AutoTokenizer.from_pretrained(model_name), model_name)
+    except (ImportError, OSError) as error:
+        raise RuntimeError("無法載入 EmbeddingGemma tokenizer。") from error
 
 
-def chunk_text(text: str, size: int, overlap: int) -> list[tuple[str, int]]:
-    units = token_units(text)
+def preview_tokens(tokenizer: Tokenizer, token_ids: list[int], limit: int = 28) -> list[dict[str, Any]]:
+    return [
+        {"id": token_id, "piece": tokenizer.piece(token_id)}
+        for token_id in token_ids[:limit]
+    ]
+
+
+def chunk_text(text: str, size: int, overlap: int, tokenizer: Tokenizer) -> list[dict[str, Any]]:
+    token_ids = tokenizer.encode(text)
     overlap_units = math.floor(size * overlap / 100)
     step = max(1, size - overlap_units)
-    chunks: list[tuple[str, int]] = []
-    for start in range(0, len(units), step):
-        selected = units[start : start + size]
+    chunks: list[dict[str, Any]] = []
+    for start in range(0, len(token_ids), step):
+        selected = token_ids[start : start + size]
         if not selected:
             break
-        chunks.append((join_units(selected), len(selected)))
-        if start + size >= len(units):
+        overlap_count = min(overlap_units, len(selected)) if start > 0 else 0
+        chunks.append(
+            {
+                "text": tokenizer.decode(selected),
+                "tokenCount": len(selected),
+                "tokenStart": start,
+                "tokenEnd": start + len(selected),
+                "overlapTokenCount": overlap_count,
+                "overlapText": tokenizer.decode(selected[:overlap_count]) if overlap_count else "",
+                "tokenPreview": preview_tokens(tokenizer, selected),
+            }
+        )
+        if start + size >= len(token_ids):
             break
     return chunks
 
@@ -223,43 +332,6 @@ def project(vectors: np.ndarray) -> np.ndarray:
     return normalized * 0.84 + 0.08
 
 
-def debug_scenarios() -> list[dict[str, str]]:
-    return [
-        {
-            "id": "debug-chunking",
-            "title": "答案總在 Chunk 邊界消失",
-            "symptom": "檢索結果提到主題，卻缺少回答問題所需的後半句。",
-            "fault": "chunking",
-            "explanation": "Chunk 太小且沒有 overlap，關鍵條件被切到下一塊。",
-            "repair": "增加 Chunk 大小或加入適度 overlap，再重新建立向量。",
-        },
-        {
-            "id": "debug-embedding",
-            "title": "相同語意的問法離得很遠",
-            "symptom": "關鍵字不同時，即使意思相同也找不到相關文件。",
-            "fault": "embedding",
-            "explanation": "Query 與 Document 使用了不相容的編碼方式或錯誤 prompt。",
-            "repair": "以 EmbeddingGemma 的 retrieval query/document prompt 重新編碼。",
-        },
-        {
-            "id": "debug-retrieval",
-            "title": "正確證據被雜訊淹沒",
-            "symptom": "Context 裡有正確內容，也混入大量只共享少數詞彙的片段。",
-            "fault": "retrieval",
-            "explanation": "Top-K 過大，或缺少版本與類別的 metadata filter。",
-            "repair": "降低 Top-K，先套用 metadata filter，必要時加入 reranker。",
-        },
-        {
-            "id": "debug-augmentation",
-            "title": "檢索正確，回答仍引用錯段",
-            "symptom": "排名正常，但送給模型的內容被截斷或順序混亂。",
-            "fault": "augmentation",
-            "explanation": "Context 組裝超過 Token 預算，關鍵 Chunk 在裁切時被移除。",
-            "repair": "依相關性與來源去重後排序，預留回答空間，再組成 Context。",
-        },
-    ]
-
-
 def build_theme(
     source_path: Path,
     backend: str,
@@ -269,6 +341,7 @@ def build_theme(
     batch_size: int,
 ) -> dict[str, Any]:
     source = json.loads(source_path.read_text(encoding="utf-8"))
+    tokenizer = create_tokenizer(backend, model_name, ollama_url)
     chunks: list[dict[str, Any]] = []
     presets: list[dict[str, Any]] = []
     vector_items: list[VectorItem] = []
@@ -278,15 +351,14 @@ def build_theme(
         chunk_ids: list[str] = []
         for document in source["documents"]:
             body = "\n".join(document["paragraphs"])
-            for order, (text, token_count) in enumerate(chunk_text(body, size, overlap)):
+            for order, segment in enumerate(chunk_text(body, size, overlap, tokenizer)):
                 chunk_id = f"{document['id']}-{preset_id}-{order + 1:02d}"
                 chunk = {
                     "id": chunk_id,
                     "documentId": document["id"],
                     "presetId": preset_id,
                     "order": order,
-                    "text": text,
-                    "tokenCount": token_count,
+                    **segment,
                     "vectorOffset": len(vector_items),
                     "projection": {"x": 0.5, "y": 0.5},
                 }
@@ -296,7 +368,7 @@ def build_theme(
                     VectorItem(
                         kind="chunk",
                         identifier=chunk_id,
-                        prompt=f"title: {document['title']} | text: {text}",
+                        prompt=f"title: {document['title']} | text: {segment['text']}",
                     )
                 )
         presets.append(
@@ -318,12 +390,17 @@ def build_theme(
                 "id": query["id"],
                 "text": query["text"],
                 "vectorOffset": offset,
+                "tokenPreview": preview_tokens(tokenizer, tokenizer.encode(query["text"]), 40),
                 "relevantDocumentIds": query["relevantDocumentIds"],
                 "generation": {
                     "noContext": query["noContext"],
                     "noisyContext": query["noisyContext"],
                     "grounded": query["grounded"],
-                    "citationChunkIds": [],
+                    "insufficient": f"目前 Context 只有部分證據，還不足以完整回答「{query['text']}」。請回到 Retrieval 調整 Top-K，或回到上游重新切分文件。",
+                    "outcomeRules": {
+                        "groundedMinRelevantDocuments": min(2, len(query["relevantDocumentIds"])),
+                        "noisyWhenNoRelevantDocument": True,
+                    },
                 },
             }
         )
@@ -350,12 +427,6 @@ def build_theme(
         top_three = ranked[:3]
         relevant = set(query["relevantDocumentIds"])
         hit = any(chunk["documentId"] in relevant for _, chunk in top_three)
-        citations = [
-            chunk["id"] for _, chunk in top_three if chunk["documentId"] in relevant
-        ][:2]
-        if not citations:
-            citations = [top_three[0][1]["id"]]
-        query["generation"]["citationChunkIds"] = citations
         validation_queries.append(
             {
                 "queryId": query["id"],
@@ -384,7 +455,7 @@ def build_theme(
     vector_file = theme_dir / "vectors.bin"
     vectors.astype("<f4").tofile(vector_file)
     pack = {
-        "schemaVersion": 1,
+        "schemaVersion": 2,
         "id": source["id"],
         "title": source["title"],
         "shortTitle": source["shortTitle"],
@@ -394,7 +465,6 @@ def build_theme(
         "presets": presets,
         "chunks": chunks,
         "queries": queries,
-        "debugScenarios": debug_scenarios(),
         "embeddingIndex": {
             "model": model_label,
             "dimensions": DIMENSIONS,
@@ -404,12 +474,18 @@ def build_theme(
             "projection": "umap-2d",
             "normalized": True,
         },
+        "tokenizer": {
+            "name": tokenizer.name,
+            "model": model_label,
+            "previewLimit": 28,
+            "note": "Token ID 由離線資料產生器使用 EmbeddingGemma tokenizer 建立。",
+        },
     }
     (theme_dir / "theme.json").write_text(
         json.dumps(pack, ensure_ascii=False, separators=(",", ":")), encoding="utf-8"
     )
     validation = {
-        "schemaVersion": 1,
+        "schemaVersion": 2,
         "themeId": source["id"],
         "model": model_label,
         "vectorCount": len(vector_items),
@@ -472,7 +548,7 @@ def main() -> int:
     if args.all:
         existing = {entry["id"]: entry for entry in entries}
     manifest = {
-        "schemaVersion": 1,
+        "schemaVersion": 2,
         "generatedAt": datetime.now(timezone.utc).replace(microsecond=0).isoformat(),
         "model": model_label,
         "dimensions": DIMENSIONS,

@@ -46,7 +46,16 @@ export function searchChunks(
   dimension: EmbeddingDimension,
   topK: number,
 ): SearchResult[] {
-  const safeTopK = Math.max(1, Math.min(6, Math.floor(topK)))
+  const safeTopK = Math.max(1, Math.floor(topK))
+  return rankChunks(theme, query, presetId, dimension).slice(0, safeTopK)
+}
+
+export function rankChunks(
+  theme: LoadedTheme,
+  query: ThemeQuery,
+  presetId: string,
+  dimension: EmbeddingDimension,
+): SearchResult[] {
   const queryVector = getVector(theme.vectors, query.vectorOffset, dimension)
   return theme.pack.chunks
     .filter((chunk) => chunk.presetId === presetId)
@@ -58,7 +67,6 @@ export function searchChunks(
       ),
     }))
     .sort((a, b) => b.score - a.score)
-    .slice(0, safeTopK)
     .map((result, index) => ({ ...result, rank: index + 1 }))
 }
 

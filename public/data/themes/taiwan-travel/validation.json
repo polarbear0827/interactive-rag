@@ -1,8 +1,8 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "themeId": "taiwan-travel",
   "model": "EmbeddingGemma 300M (embeddinggemma)",
-  "vectorCount": 309,
+  "vectorCount": 243,
   "dimensions": 768,
   "allVectorsNormalized": true,
   "queries": [
@@ -12,17 +12,17 @@
         {
           "chunkId": "tw-sunrise-plan-s256-o20-01",
           "documentTitle": "阿里山日出行程備忘",
-          "score": 0.737919
-        },
-        {
-          "chunkId": "tw-alishan-area-s256-o20-03",
-          "documentTitle": "阿里山國家森林遊樂區",
-          "score": 0.69418
+          "score": 0.735016
         },
         {
           "chunkId": "tw-alishan-area-s256-o20-02",
           "documentTitle": "阿里山國家森林遊樂區",
-          "score": 0.683805
+          "score": 0.67359
+        },
+        {
+          "chunkId": "tw-itinerary-s256-o20-01",
+          "documentTitle": "兩日山城與日出行程",
+          "score": 0.659841
         }
       ],
       "relevantHitAt3": true
@@ -33,17 +33,17 @@
         {
           "chunkId": "tw-forest-rail-s256-o20-01",
           "documentTitle": "阿里山森林鐵路與祝山線",
-          "score": 0.609002
-        },
-        {
-          "chunkId": "tw-alishan-area-s256-o20-02",
-          "documentTitle": "阿里山國家森林遊樂區",
-          "score": 0.448793
+          "score": 0.60489
         },
         {
           "chunkId": "tw-itinerary-s256-o20-01",
           "documentTitle": "兩日山城與日出行程",
-          "score": 0.439425
+          "score": 0.448065
+        },
+        {
+          "chunkId": "tw-alishan-area-s256-o20-02",
+          "documentTitle": "阿里山國家森林遊樂區",
+          "score": 0.433801
         }
       ],
       "relevantHitAt3": true
@@ -54,17 +54,17 @@
         {
           "chunkId": "tw-chiayi-s256-o20-01",
           "documentTitle": "嘉義作為阿里山門戶",
-          "score": 0.737417
-        },
-        {
-          "chunkId": "tw-alishan-area-s256-o20-02",
-          "documentTitle": "阿里山國家森林遊樂區",
-          "score": 0.710592
+          "score": 0.735251
         },
         {
           "chunkId": "tw-alishan-area-s256-o20-01",
           "documentTitle": "阿里山國家森林遊樂區",
-          "score": 0.668174
+          "score": 0.656047
+        },
+        {
+          "chunkId": "tw-itinerary-s256-o20-01",
+          "documentTitle": "兩日山城與日出行程",
+          "score": 0.594121
         }
       ],
       "relevantHitAt3": true
@@ -75,17 +75,17 @@
         {
           "chunkId": "tw-sunrise-plan-s256-o20-01",
           "documentTitle": "阿里山日出行程備忘",
-          "score": 0.650465
+          "score": 0.645747
         },
         {
           "chunkId": "tw-alishan-area-s256-o20-03",
           "documentTitle": "阿里山國家森林遊樂區",
-          "score": 0.635571
+          "score": 0.630786
         },
         {
           "chunkId": "tw-itinerary-s256-o20-01",
           "documentTitle": "兩日山城與日出行程",
-          "score": 0.602911
+          "score": 0.59246
         }
       ],
       "relevantHitAt3": true
@@ -96,17 +96,17 @@
         {
           "chunkId": "tw-sunmoon-s256-o20-01",
           "documentTitle": "日月潭與向山遊客中心",
-          "score": 0.689356
+          "score": 0.683547
         },
         {
           "chunkId": "tw-alishan-area-s256-o20-02",
           "documentTitle": "阿里山國家森林遊樂區",
-          "score": 0.587971
+          "score": 0.589906
         },
         {
-          "chunkId": "tw-alishan-area-s256-o20-03",
-          "documentTitle": "阿里山國家森林遊樂區",
-          "score": 0.582796
+          "chunkId": "tw-sunrise-plan-s256-o20-01",
+          "documentTitle": "阿里山日出行程備忘",
+          "score": 0.576985
         }
       ],
       "relevantHitAt3": true
@@ -117,17 +117,17 @@
         {
           "chunkId": "tw-metro-s256-o20-01",
           "documentTitle": "台北捷運搭乘規範",
-          "score": 0.610797
+          "score": 0.609617
         },
         {
           "chunkId": "tw-accessibility-s256-o20-01",
           "documentTitle": "無障礙旅遊規劃提醒",
-          "score": 0.330799
+          "score": 0.33565
         },
         {
           "chunkId": "tw-rail-tour-s256-o20-01",
           "documentTitle": "台灣鐵道旅行概覽",
-          "score": 0.318296
+          "score": 0.316646
         }
       ],
       "relevantHitAt3": true
@@ -138,17 +138,17 @@
         {
           "chunkId": "tw-weather-s256-o20-01",
           "documentTitle": "山區天候與風險提醒",
-          "score": 0.74457
-        },
-        {
-          "chunkId": "tw-alishan-area-s256-o20-03",
-          "documentTitle": "阿里山國家森林遊樂區",
-          "score": 0.688562
+          "score": 0.74536
         },
         {
           "chunkId": "tw-itinerary-s256-o20-01",
           "documentTitle": "兩日山城與日出行程",
-          "score": 0.649336
+          "score": 0.648623
+        },
+        {
+          "chunkId": "tw-alishan-area-s256-o20-03",
+          "documentTitle": "阿里山國家森林遊樂區",
+          "score": 0.630329
         }
       ],
       "relevantHitAt3": true
@@ -159,17 +159,17 @@
         {
           "chunkId": "tw-freshness-s256-o20-01",
           "documentTitle": "旅遊資料時效檢核",
-          "score": 0.718144
+          "score": 0.713389
         },
         {
-          "chunkId": "tw-alishan-area-s256-o20-05",
+          "chunkId": "tw-alishan-area-s256-o20-04",
           "documentTitle": "阿里山國家森林遊樂區",
-          "score": 0.467468
+          "score": 0.374545
         },
         {
           "chunkId": "tw-weather-s256-o20-01",
           "documentTitle": "山區天候與風險提醒",
-          "score": 0.369899
+          "score": 0.372422
         }
       ],
       "relevantHitAt3": true
