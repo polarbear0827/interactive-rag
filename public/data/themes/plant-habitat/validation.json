@@ -1,0 +1,178 @@
+{
+  "schemaVersion": 1,
+  "themeId": "plant-habitat",
+  "model": "EmbeddingGemma 300M (Ollama embeddinggemma)",
+  "vectorCount": 104,
+  "dimensions": 768,
+  "allVectorsNormalized": true,
+  "queries": [
+    {
+      "queryId": "ph-q1",
+      "top3": [
+        {
+          "chunkId": "ph-lighting-s256-o20-01",
+          "documentTitle": "照明控制規格",
+          "score": 0.6454
+        },
+        {
+          "chunkId": "ph-security-s256-o20-01",
+          "documentTitle": "夜間巡檢紀錄",
+          "score": 0.637885
+        },
+        {
+          "chunkId": "ph-energy-s256-o20-01",
+          "documentTitle": "能源管理月報",
+          "score": 0.533136
+        }
+      ],
+      "relevantHitAt3": true
+    },
+    {
+      "queryId": "ph-q2",
+      "top3": [
+        {
+          "chunkId": "ph-events-s256-o20-01",
+          "documentTitle": "夜間照明事件紀錄",
+          "score": 0.460158
+        },
+        {
+          "chunkId": "ph-irrigation-s256-o20-01",
+          "documentTitle": "灌溉泵浦告警摘要",
+          "score": 0.444093
+        },
+        {
+          "chunkId": "ph-co2-s256-o20-01",
+          "documentTitle": "二氧化碳控制說明",
+          "score": 0.41672
+        }
+      ],
+      "relevantHitAt3": true
+    },
+    {
+      "queryId": "ph-q3",
+      "top3": [
+        {
+          "chunkId": "ph-irrigation-s256-o20-01",
+          "documentTitle": "灌溉泵浦告警摘要",
+          "score": 0.669825
+        },
+        {
+          "chunkId": "ph-emergency-s256-o20-01",
+          "documentTitle": "緊急照明規範",
+          "score": 0.518142
+        },
+        {
+          "chunkId": "ph-events-s256-o20-01",
+          "documentTitle": "夜間照明事件紀錄",
+          "score": 0.512506
+        }
+      ],
+      "relevantHitAt3": true
+    },
+    {
+      "queryId": "ph-q4",
+      "top3": [
+        {
+          "chunkId": "ph-lighting-s256-o20-01",
+          "documentTitle": "照明控制規格",
+          "score": 0.561111
+        },
+        {
+          "chunkId": "ph-emergency-s256-o20-01",
+          "documentTitle": "緊急照明規範",
+          "score": 0.524598
+        },
+        {
+          "chunkId": "ph-events-s256-o20-01",
+          "documentTitle": "夜間照明事件紀錄",
+          "score": 0.487993
+        }
+      ],
+      "relevantHitAt3": true
+    },
+    {
+      "queryId": "ph-q5",
+      "top3": [
+        {
+          "chunkId": "ph-camera-s256-o20-01",
+          "documentTitle": "生長影像排程",
+          "score": 0.581945
+        },
+        {
+          "chunkId": "ph-photoperiod-s256-o20-01",
+          "documentTitle": "作物光週期研究備忘",
+          "score": 0.497116
+        },
+        {
+          "chunkId": "ph-energy-s256-o20-01",
+          "documentTitle": "能源管理月報",
+          "score": 0.404543
+        }
+      ],
+      "relevantHitAt3": true
+    },
+    {
+      "queryId": "ph-q6",
+      "top3": [
+        {
+          "chunkId": "ph-co2-s256-o20-01",
+          "documentTitle": "二氧化碳控制說明",
+          "score": 0.614329
+        },
+        {
+          "chunkId": "ph-events-s256-o20-01",
+          "documentTitle": "夜間照明事件紀錄",
+          "score": 0.532403
+        },
+        {
+          "chunkId": "ph-photoperiod-s256-o20-01",
+          "documentTitle": "作物光週期研究備忘",
+          "score": 0.528297
+        }
+      ],
+      "relevantHitAt3": true
+    },
+    {
+      "queryId": "ph-q7",
+      "top3": [
+        {
+          "chunkId": "ph-emergency-s256-o20-01",
+          "documentTitle": "緊急照明規範",
+          "score": 0.547437
+        },
+        {
+          "chunkId": "ph-security-s256-o20-01",
+          "documentTitle": "夜間巡檢紀錄",
+          "score": 0.427388
+        },
+        {
+          "chunkId": "ph-events-s256-o20-01",
+          "documentTitle": "夜間照明事件紀錄",
+          "score": 0.405313
+        }
+      ],
+      "relevantHitAt3": true
+    },
+    {
+      "queryId": "ph-q8",
+      "top3": [
+        {
+          "chunkId": "ph-events-s256-o20-01",
+          "documentTitle": "夜間照明事件紀錄",
+          "score": 0.263771
+        },
+        {
+          "chunkId": "ph-energy-s256-o20-01",
+          "documentTitle": "能源管理月報",
+          "score": 0.26329
+        },
+        {
+          "chunkId": "ph-handover-s256-o20-01",
+          "documentTitle": "夜班交接摘要",
+          "score": 0.262169
+        }
+      ],
+      "relevantHitAt3": true
+    }
+  ]
+}

@@ -1,0 +1,178 @@
+{
+  "schemaVersion": 1,
+  "themeId": "taiwan-travel",
+  "model": "EmbeddingGemma 300M (Ollama embeddinggemma)",
+  "vectorCount": 104,
+  "dimensions": 768,
+  "allVectorsNormalized": true,
+  "queries": [
+    {
+      "queryId": "tw-q1",
+      "top3": [
+        {
+          "chunkId": "tw-sunrise-plan-s256-o20-01",
+          "documentTitle": "阿里山日出行程備忘",
+          "score": 0.737919
+        },
+        {
+          "chunkId": "tw-itinerary-s256-o20-01",
+          "documentTitle": "兩日山城與日出行程",
+          "score": 0.664055
+        },
+        {
+          "chunkId": "tw-forest-rail-s256-o20-01",
+          "documentTitle": "阿里山森林鐵路與祝山線",
+          "score": 0.657082
+        }
+      ],
+      "relevantHitAt3": true
+    },
+    {
+      "queryId": "tw-q2",
+      "top3": [
+        {
+          "chunkId": "tw-forest-rail-s256-o20-01",
+          "documentTitle": "阿里山森林鐵路與祝山線",
+          "score": 0.609002
+        },
+        {
+          "chunkId": "tw-itinerary-s256-o20-01",
+          "documentTitle": "兩日山城與日出行程",
+          "score": 0.439425
+        },
+        {
+          "chunkId": "tw-sunrise-plan-s256-o20-01",
+          "documentTitle": "阿里山日出行程備忘",
+          "score": 0.403876
+        }
+      ],
+      "relevantHitAt3": true
+    },
+    {
+      "queryId": "tw-q3",
+      "top3": [
+        {
+          "chunkId": "tw-chiayi-s256-o20-01",
+          "documentTitle": "嘉義作為阿里山門戶",
+          "score": 0.737417
+        },
+        {
+          "chunkId": "tw-alishan-area-s256-o20-01",
+          "documentTitle": "阿里山國家森林遊樂區",
+          "score": 0.64767
+        },
+        {
+          "chunkId": "tw-itinerary-s256-o20-01",
+          "documentTitle": "兩日山城與日出行程",
+          "score": 0.594577
+        }
+      ],
+      "relevantHitAt3": true
+    },
+    {
+      "queryId": "tw-q4",
+      "top3": [
+        {
+          "chunkId": "tw-sunrise-plan-s256-o20-01",
+          "documentTitle": "阿里山日出行程備忘",
+          "score": 0.650465
+        },
+        {
+          "chunkId": "tw-itinerary-s256-o20-01",
+          "documentTitle": "兩日山城與日出行程",
+          "score": 0.602911
+        },
+        {
+          "chunkId": "tw-alishan-area-s256-o20-01",
+          "documentTitle": "阿里山國家森林遊樂區",
+          "score": 0.516222
+        }
+      ],
+      "relevantHitAt3": true
+    },
+    {
+      "queryId": "tw-q5",
+      "top3": [
+        {
+          "chunkId": "tw-sunmoon-s256-o20-01",
+          "documentTitle": "日月潭與向山遊客中心",
+          "score": 0.689356
+        },
+        {
+          "chunkId": "tw-sunrise-plan-s256-o20-01",
+          "documentTitle": "阿里山日出行程備忘",
+          "score": 0.579009
+        },
+        {
+          "chunkId": "tw-forest-rail-s256-o20-01",
+          "documentTitle": "阿里山森林鐵路與祝山線",
+          "score": 0.558153
+        }
+      ],
+      "relevantHitAt3": true
+    },
+    {
+      "queryId": "tw-q6",
+      "top3": [
+        {
+          "chunkId": "tw-metro-s256-o20-01",
+          "documentTitle": "台北捷運搭乘規範",
+          "score": 0.610797
+        },
+        {
+          "chunkId": "tw-accessibility-s256-o20-01",
+          "documentTitle": "無障礙旅遊規劃提醒",
+          "score": 0.330799
+        },
+        {
+          "chunkId": "tw-rail-tour-s256-o20-01",
+          "documentTitle": "台灣鐵道旅行概覽",
+          "score": 0.318296
+        }
+      ],
+      "relevantHitAt3": true
+    },
+    {
+      "queryId": "tw-q7",
+      "top3": [
+        {
+          "chunkId": "tw-weather-s256-o20-01",
+          "documentTitle": "山區天候與風險提醒",
+          "score": 0.74457
+        },
+        {
+          "chunkId": "tw-itinerary-s256-o20-01",
+          "documentTitle": "兩日山城與日出行程",
+          "score": 0.649336
+        },
+        {
+          "chunkId": "tw-sunrise-plan-s256-o20-01",
+          "documentTitle": "阿里山日出行程備忘",
+          "score": 0.59093
+        }
+      ],
+      "relevantHitAt3": true
+    },
+    {
+      "queryId": "tw-q8",
+      "top3": [
+        {
+          "chunkId": "tw-freshness-s256-o20-01",
+          "documentTitle": "旅遊資料時效檢核",
+          "score": 0.718144
+        },
+        {
+          "chunkId": "tw-weather-s256-o20-01",
+          "documentTitle": "山區天候與風險提醒",
+          "score": 0.369899
+        },
+        {
+          "chunkId": "tw-accessibility-s256-o20-01",
+          "documentTitle": "無障礙旅遊規劃提醒",
+          "score": 0.301274
+        }
+      ],
+      "relevantHitAt3": true
+    }
+  ]
+}

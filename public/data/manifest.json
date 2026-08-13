@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-08-13T03:27:57+00:00",
+  "model": "EmbeddingGemma 300M (Ollama embeddinggemma)",
+  "dimensions": 768,
+  "themes": [
+    {
+      "id": "plant-habitat",
+      "title": "未來植物艙事件",
+      "shortTitle": "植物艙",
+      "description": "調查一座封閉植物艙在午夜後持續發光的原因。資料混合設備手冊、感測紀錄、維護日誌與研究備忘。",
+      "question": "為什麼植物艙在午夜後仍然亮著？",
+      "icon": "leaf",
+      "documentCount": 12,
+      "chunkCount": 96,
+      "queryCount": 8,
+      "dataPath": "themes/plant-habitat/theme.json",
+      "vectorPath": "themes/plant-habitat/vectors.bin"
+    },
+    {
+      "id": "employee-handbook",
+      "title": "企業員工手冊",
+      "shortTitle": "員工手冊",
+      "description": "在政策、福利、資安與差旅文件中找到精確規定，體驗企業知識庫常見的版本與語意干擾。",
+      "question": "跨國遠端工作可以申請幾天？",
+      "icon": "briefcase",
+      "documentCount": 12,
+      "chunkCount": 94,
+      "queryCount": 8,
+      "dataPath": "themes/employee-handbook/theme.json",
+      "vectorPath": "themes/employee-handbook/vectors.bin"
+    },
+    {
+      "id": "taiwan-travel",
+      "title": "台灣旅行知識庫",
+      "shortTitle": "台灣旅行",
+      "description": "在景點、交通與旅遊規範中規劃行程，理解來源、時效與相似地名如何影響檢索。",
+      "question": "想看阿里山日出，應該怎麼安排交通？",
+      "icon": "island",
+      "documentCount": 12,
+      "chunkCount": 96,
+      "queryCount": 8,
+      "dataPath": "themes/taiwan-travel/theme.json",
+      "vectorPath": "themes/taiwan-travel/vectors.bin"
+    }
+  ]
+}
