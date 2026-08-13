@@ -11,13 +11,13 @@ function syntheticTheme(): LoadedTheme {
   vectors[1536 + 1] = 0.8
   vectors[2304 + 1] = 1
   const chunks: ThemeChunk[] = [
-    { id: 'a', documentId: 'd1', presetId: 'p', order: 0, text: 'a', tokenCount: 20, vectorOffset: 1, projection: { x: .2, y: .2 } },
-    { id: 'b', documentId: 'd2', presetId: 'p', order: 0, text: 'b', tokenCount: 30, vectorOffset: 2, projection: { x: .5, y: .5 } },
-    { id: 'c', documentId: 'd3', presetId: 'p', order: 0, text: 'c', tokenCount: 40, vectorOffset: 3, projection: { x: .8, y: .8 } },
+    { id: 'a', documentId: 'd1', presetId: 'p', order: 0, text: 'a', tokenCount: 20, tokenStart: 0, tokenEnd: 20, overlapTokenCount: 0, overlapText: '', tokenPreview: [{ id: 1, piece: 'a' }], vectorOffset: 1, projection: { x: .2, y: .2 } },
+    { id: 'b', documentId: 'd2', presetId: 'p', order: 0, text: 'b', tokenCount: 30, tokenStart: 0, tokenEnd: 30, overlapTokenCount: 0, overlapText: '', tokenPreview: [{ id: 2, piece: 'b' }], vectorOffset: 2, projection: { x: .5, y: .5 } },
+    { id: 'c', documentId: 'd3', presetId: 'p', order: 0, text: 'c', tokenCount: 40, tokenStart: 0, tokenEnd: 40, overlapTokenCount: 0, overlapText: '', tokenPreview: [{ id: 3, piece: 'c' }], vectorOffset: 3, projection: { x: .8, y: .8 } },
   ]
   const pack = {
     chunks,
-    queries: [{ id: 'q', text: 'query', vectorOffset: 0, relevantDocumentIds: ['d1'], generation: { noContext: '', noisyContext: '', grounded: '', citationChunkIds: [] } }],
+    queries: [{ id: 'q', text: 'query', vectorOffset: 0, tokenPreview: [{ id: 4, piece: 'q' }], relevantDocumentIds: ['d1'], generation: { noContext: '', noisyContext: '', grounded: '', insufficient: '', outcomeRules: { groundedMinRelevantDocuments: 1, noisyWhenNoRelevantDocument: true } } }],
   } as unknown as ThemePack
   return { pack, vectors }
 }
@@ -41,7 +41,7 @@ describe('vector helpers', () => {
     expect(cosineSimilarity(vector, vector)).toBeCloseTo(1)
   })
 
-  it('Top-K 限制在 1–6 並依分數排序', () => {
+  it('Top-K 依分數排序且至少回傳一筆', () => {
     const theme = syntheticTheme()
     const results = searchChunks(theme, theme.pack.queries[0], 'p', 768, 2)
     expect(results.map((result) => result.chunk.id)).toEqual(['a', 'b'])
