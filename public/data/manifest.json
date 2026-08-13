@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-08-13T03:27:57+00:00",
-  "model": "EmbeddingGemma 300M (Ollama embeddinggemma)",
+  "generatedAt": "2026-08-13T04:34:10+00:00",
+  "model": "EmbeddingGemma 300M (embeddinggemma)",
   "dimensions": 768,
   "themes": [
     {
@@ -12,7 +12,7 @@
       "question": "為什麼植物艙在午夜後仍然亮著？",
       "icon": "leaf",
       "documentCount": 12,
-      "chunkCount": 96,
+      "chunkCount": 294,
       "queryCount": 8,
       "dataPath": "themes/plant-habitat/theme.json",
       "vectorPath": "themes/plant-habitat/vectors.bin"
@@ -25,7 +25,7 @@
       "question": "跨國遠端工作可以申請幾天？",
       "icon": "briefcase",
       "documentCount": 12,
-      "chunkCount": 94,
+      "chunkCount": 296,
       "queryCount": 8,
       "dataPath": "themes/employee-handbook/theme.json",
       "vectorPath": "themes/employee-handbook/vectors.bin"
@@ -38,7 +38,7 @@
       "question": "想看阿里山日出，應該怎麼安排交通？",
       "icon": "island",
       "documentCount": 12,
-      "chunkCount": 96,
+      "chunkCount": 301,
       "queryCount": 8,
       "dataPath": "themes/taiwan-travel/theme.json",
       "vectorPath": "themes/taiwan-travel/vectors.bin"

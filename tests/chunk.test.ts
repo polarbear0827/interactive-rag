@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { estimateTokens, splitIntoChunks } from '../src/lib/chunk'
+import { estimateTokens, splitIntoChunkSegments, splitIntoChunks } from '../src/lib/chunk'
 
 describe('chunk helpers', () => {
   it('估算繁中與英文 token', () => {
@@ -15,5 +15,12 @@ describe('chunk helpers', () => {
     const chunks = splitIntoChunks('甲乙丙丁戊己庚辛壬癸', 5, 20)
     expect(chunks[0]).toBe('甲乙丙丁戊')
     expect(chunks[1].startsWith('戊')).toBe(true)
+  })
+
+  it('提供可視化的重疊與新內容區段', () => {
+    const chunks = splitIntoChunkSegments('甲乙丙丁戊己庚辛壬癸', 5, 40)
+    expect(chunks[1].overlapText).toBe('丁戊')
+    expect(chunks[1].uniqueText).toBe('己庚辛')
+    expect(chunks[1].overlapCount).toBe(2)
   })
 })
